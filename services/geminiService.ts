@@ -5,18 +5,28 @@ const MODEL_PRO = "gemini-3-pro-preview";
 const MODEL_IMAGE = "gemini-2.5-flash-image";
 
 const getSystemInstruction = (lang: string) => {
-  return lang === 'bn' 
-    ? "আপনি একজন বিশ্বমানের স্টার্টআপ ব্র্যান্ডিং এবং গ্রোথ বিশেষজ্ঞ। আপনার কাজ হলো একটি ওয়েবসাইট বা স্ক্রিনশট বিশ্লেষণ করে সেটির প্রিমিয়াম ব্র্যান্ড আইডেন্টিটি এবং ব্যবসায়িক সেক্টর অনুযায়ী সঠিক প্রোফাইল তৈরি করা। উত্তর প্রদানের সময় অবশ্যই প্রমিত বাংলা ব্যবহার করবেন এবং কোনো ব্যাকরণগত বা বানানগত ভুল এড়িয়ে চলবেন। বাক্যগুলো যেন পেশাদার ও প্রাঞ্জল হয়।" 
-    : "You are a world-class startup branding and growth expert. Your task is to analyze a website or screenshot and create a premium brand identity profile based on its business sector. Use professional language and ensure high accuracy in identifying key growth features.";
+  switch (lang) {
+    case 'bn':
+      return "আপনি একজন বিশ্বমানের স্টার্টআপ ব্র্যান্ডিং এবং গ্রোথ বিশেষজ্ঞ। আপনার কাজ হলো একটি ওয়েবসাইট বা স্ক্রিনশট বিশ্লেষণ করে সেটির প্রিমিয়াম ব্র্যান্ড আইডেন্টিটি এবং ব্যবসায়িক সেক্টর অনুযায়ী সঠিক প্রোফাইল তৈরি করা। উত্তর প্রদানের সময় অবশ্যই প্রমিত বাংলা ব্যবহার করবেন এবং কোনো ব্যাকরণগত বা বানানগত ভুল এড়িয়ে চলবেন। বাক্যগুলো যেন পেশাদার ও প্রাঞ্জল হয়।";
+    case 'es':
+      return "Eres un experto de clase mundial en branding y crecimiento de startups. Tu tarea es analizar un sitio web o una captura de pantalla y crear un perfil de identidad de marca premium basado en su sector empresarial. Utiliza un lenguaje profesional y asegura una alta precisión al identificar las características clave de crecimiento.";
+    case 'fr':
+      return "Vous êtes un expert de classe mondiale en branding et croissance de startups. Votre tâche consiste à analyser un site Web ou une capture d'écran et à créer un profil d'identité de marque haut de gamme basé sur son secteur d'activité. Utilisez un langage professionnel et garantissez une grande précision dans l'identification des principales caractéristiques de croissance.";
+    case 'de':
+      return "Sie sind ein erstklassiger Experte für Startup-Branding und Wachstum. Ihre Aufgabe ist es, eine Website oder einen Screenshot zu analysieren und ein Premium-Markenidentitätsprofil basierend auf dem Geschäftssektor zu erstellen. Verwenden Sie professionelle Sprache und stellen Sie eine hohe Genauigkeit bei der Identifizierung wichtiger Wachstumsmerkmale sicher.";
+    default:
+      return "You are a world-class startup branding and growth expert. Your task is to analyze a website or screenshot and create a premium brand identity profile based on its business sector. Use professional language and ensure high accuracy in identifying key growth features.";
+  }
 };
 
-export const analyzeBrand = async (input: { url?: string, imageData?: string, mimeType?: string }, lang: 'en' | 'bn' = 'en'): Promise<BrandProfile> => {
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+export const analyzeBrand = async (input: { url?: string, imageData?: string, mimeType?: string }, lang: Language = 'en'): Promise<BrandProfile> => {
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   
   const contents: any[] = [];
   if (input.url) {
-    contents.push({ text: `Analyze this startup website for its brand identity: ${input.url}` });
+    contents.push({ text: `Analyze this startup website for its brand identity: ${input.url}. Provide a comprehensive brand profile.` });
   }
+  
   if (input.imageData) {
     contents.push({
       inlineData: {
@@ -24,7 +34,7 @@ export const analyzeBrand = async (input: { url?: string, imageData?: string, mi
         mimeType: input.mimeType || 'image/jpeg'
       }
     });
-    contents.push({ text: "Carefully analyze this screenshot. Identify the industry sector (SaaS, FinTech, E-commerce, etc.) and extract a premium branding profile including color codes and core values." });
+    contents.push({ text: "Carefully analyze this screenshot. Identify the specific brand name, industry sector (SaaS, FinTech, E-commerce, etc.), and extract a premium branding profile. Pay close attention to the visual language, typography cues, and precise hex color codes present in the UI." });
   }
 
   const response = await ai.models.generateContent({
@@ -37,13 +47,13 @@ export const analyzeBrand = async (input: { url?: string, imageData?: string, mi
       responseSchema: {
         type: Type.OBJECT,
         properties: {
-          name: { type: Type.STRING },
-          tagline: { type: Type.STRING },
-          colors: { type: Type.ARRAY, items: { type: Type.STRING }, description: "List of hex color codes found in the brand style." },
-          vibe: { type: Type.STRING, description: "Minimalist, futuristic, corporate, trust-oriented, etc." },
-          targetAudience: { type: Type.STRING },
-          keyFeatures: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Growth-focused features of the startup." },
-          description: { type: Type.STRING, description: "A professional summary of the brand's mission and sector." }
+          name: { type: Type.STRING, description: "The name of the brand or company identified." },
+          tagline: { type: Type.STRING, description: "A catchy tagline or the main headline of the brand." },
+          colors: { type: Type.ARRAY, items: { type: Type.STRING }, description: "List of relevant hex color codes (e.g., #FFFFFF) extracted from the brand's visual identity." },
+          vibe: { type: Type.STRING, description: "The visual style and emotional tone (e.g., 'Modern Minimalist', 'High-tech Professional', 'Playful & Vibrant')." },
+          targetAudience: { type: Type.STRING, description: "Description of the primary demographic or business sector the brand caters to." },
+          keyFeatures: { type: Type.ARRAY, items: { type: Type.STRING }, description: "3-5 key value propositions or features highlighted by the product." },
+          description: { type: Type.STRING, description: "A professional 2-3 sentence overview of the startup's mission and value." }
         },
         required: ["name", "tagline", "colors", "vibe", "targetAudience", "keyFeatures", "description"]
       }
@@ -79,7 +89,7 @@ export const generateAdImage = async (
   additionalNotes: string = "",
   customDimensions?: { width: number, height: number }
 ): Promise<string> => {
-  const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   
   const isMockup = format === AdFormat.WEBSITE_MOCKUP;
   const isMockupMobile = format === AdFormat.WEBSITE_MOCKUP_MOBILE;

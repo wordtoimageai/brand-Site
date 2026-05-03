@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrandProfile, AdFormat, GeneratedAsset, Language } from '../types';
 import { generateAdImage } from '../services/geminiService';
+import { useTranslation } from '../lib/translations';
 
 interface AdGeneratorProps {
   profile: BrandProfile;
@@ -12,38 +13,26 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
   const [selectedFormat, setSelectedFormat] = useState<AdFormat>(AdFormat.INSTAGRAM_POST);
   const [isGenerating, setIsGenerating] = useState(false);
   const [extraNotes, setExtraNotes] = useState('');
+  const t = useTranslation(lang);
   
   // Custom aspect ratio state
   const [customWidth, setCustomWidth] = useState<string>('1920');
   const [customHeight, setCustomHeight] = useState<string>('1080');
 
-  const t = {
-    title: lang === 'bn' ? 'অ্যাসেট ডিজাইন করুন' : 'Design Your Assets',
-    startupCat: lang === 'bn' ? 'ব্র্যান্ডিং এবং স্টার্টআপ কিটস' : 'Branding & Startup Kits',
-    socialCat: lang === 'bn' ? 'সোশ্যাল মিডিয়া ফরম্যাট' : 'Social Formats',
-    mockupCat: lang === 'bn' ? 'প্রেজেন্টেশন অ্যাসেটস' : 'Presentation Assets',
-    customLabel: lang === 'bn' ? 'কাস্টম ফোকাস বা প্রসঙ্ক (ঐচ্ছিক)' : 'Custom Context or Focus (Optional)',
-    customPlaceholder: lang === 'bn' ? 'যেমন: হলিডে সেল, অর্গানিক উপাদান প্রাধান্য দিন...' : 'e.g. Focus on a holiday sale, emphasize organic ingredients...',
-    generateBtn: lang === 'bn' ? 'অ্যাসেট তৈরি করুন' : 'Generate Asset',
-    generating: lang === 'bn' ? 'তৈরি করা হচ্ছে...' : 'Generating...',
-    customRatio: lang === 'bn' ? 'কাস্টম রেশিও' : 'Custom Ratio',
-    width: lang === 'bn' ? 'প্রস্থ (Width)' : 'Width',
-    height: lang === 'bn' ? 'উচ্চতা (Height)' : 'Height',
-  };
-
   const formats = [
-    { label: lang === 'bn' ? 'ইনস্টাগ্রাম পোস্ট' : 'Instagram Post', value: AdFormat.INSTAGRAM_POST, icon: '📸', category: 'social' },
-    { label: lang === 'bn' ? 'ইনস্টাগ্রাম স্টোরি' : 'Instagram Story', value: AdFormat.INSTAGRAM_STORY, icon: '📱', category: 'social' },
-    { label: lang === 'bn' ? 'ফেসবুক অ্যাড' : 'Facebook Ad', value: AdFormat.FACEBOOK_AD, icon: '👥', category: 'social' },
-    { label: lang === 'bn' ? 'লিঙ্কডইন পোস্ট' : 'LinkedIn Post', value: AdFormat.LINKEDIN_BANNER, icon: '💼', category: 'social' },
-    { label: lang === 'bn' ? 'পিন্টারেস্ট পিন' : 'Pinterest Pin', value: AdFormat.PINTEREST_PIN, icon: '📌', category: 'social' },
-    { label: lang === 'bn' ? 'টাম্বলার পোস্ট' : 'Tumblr Post', value: AdFormat.TUMBLR_POST, icon: '🧪', category: 'social' },
+    { label: t.formatInstagramPost, value: AdFormat.INSTAGRAM_POST, icon: '📸', category: 'social' },
+    { label: t.formatInstagramStory, value: AdFormat.INSTAGRAM_STORY, icon: '📱', category: 'social' },
+    { label: t.formatFacebookAd, value: AdFormat.FACEBOOK_AD, icon: '👥', category: 'social' },
+    { label: t.formatLinkedInPost, value: AdFormat.LINKEDIN_BANNER, icon: '💼', category: 'social' },
+    { label: t.formatTwitterPost, value: AdFormat.TWITTER_POST, icon: '🐦', category: 'social' },
+    { label: t.formatPinterestPin, value: AdFormat.PINTEREST_PIN, icon: '📌', category: 'social' },
+    { label: t.formatTumblrPost, value: AdFormat.TUMBLR_POST, icon: '🧪', category: 'social' },
     { label: t.customRatio, value: AdFormat.CUSTOM, icon: '📐', category: 'social' },
-    { label: lang === 'bn' ? 'ব্র্যান্ডিং কিট' : 'Branding Kit', value: AdFormat.BRANDING_KIT, icon: '🎨', category: 'startup' },
-    { label: lang === 'bn' ? 'স্টার্টআপ কভার' : 'Startup Cover', value: AdFormat.STARTUP_COVER, icon: '🏙️', category: 'startup' },
-    { label: lang === 'bn' ? 'ল্যাপটপ মকআপ' : 'Laptop Mockup', value: AdFormat.WEBSITE_MOCKUP, icon: '💻', category: 'mockup' },
-    { label: lang === 'bn' ? 'মোবাইল মকআপ' : 'Mobile Mockup', value: AdFormat.WEBSITE_MOCKUP_MOBILE, icon: '📱', category: 'mockup' },
-    { label: lang === 'bn' ? 'প্রিমিয়াম স্ক্রিনশট' : 'Premium Screenshot', value: AdFormat.WEBSITE_SCREENSHOT, icon: '🖼️', category: 'mockup' },
+    { label: t.formatBrandingKit, value: AdFormat.BRANDING_KIT, icon: '🎨', category: 'startup' },
+    { label: t.formatStartupCover, value: AdFormat.STARTUP_COVER, icon: '🏙️', category: 'startup' },
+    { label: t.formatLaptopMockup, value: AdFormat.WEBSITE_MOCKUP, icon: '💻', category: 'mockup' },
+    { label: t.formatMobileMockup, value: AdFormat.WEBSITE_MOCKUP_MOBILE, icon: '📱', category: 'mockup' },
+    { label: t.formatPremiumScreenshot, value: AdFormat.WEBSITE_SCREENSHOT, icon: '🖼️', category: 'mockup' },
   ];
 
   const handleGenerate = async () => {
@@ -65,32 +54,50 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
       setExtraNotes('');
     } catch (err) {
       console.error("Generation failed:", err);
-      alert(lang === 'bn' ? "অ্যাসেট তৈরি করা সম্ভব হয়নি। আবার চেষ্টা করুন।" : "Failed to generate image. Please try again.");
+      alert(t.genFailed);
     } finally {
       setIsGenerating(false);
     }
   };
 
   return (
-    <div className="glass mt-8 p-8 rounded-3xl space-y-8 border-blue-500/10">
+    <div className="glass mt-8 p-8 rounded-3xl space-y-8 border-slate-200 dark:border-blue-500/10 transition-all">
       <div className="space-y-6">
-        <h3 className="text-xl font-semibold flex items-center gap-2">
-          <span className="p-2 bg-blue-500/20 text-blue-400 rounded-lg">🎨</span>
-          {t.title}
+        <h3 className="text-xl font-black flex items-center gap-2 dark:text-white transition-colors">
+          <span className="p-2 bg-blue-500/20 text-blue-500 dark:text-blue-400 rounded-xl">🎨</span>
+          {t.designAssets}
         </h3>
         
         <div className="space-y-8">
           <div>
-            <span className="text-xs uppercase tracking-widest text-slate-500 font-bold mb-3 block">{t.startupCat}</span>
+            <span className="text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold mb-3 block">{t.socialCat}</span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {formats.filter(f => f.category === 'startup').map((f) => (
+              {formats.filter(f => f.category === 'social' && f.value !== AdFormat.CUSTOM).map((f) => (
                 <button
                   key={f.value}
                   onClick={() => setSelectedFormat(f.value)}
                   className={`p-4 rounded-2xl border transition-all flex flex-col items-center gap-2 text-center group ${
                     selectedFormat === f.value 
-                      ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10' 
-                      : 'bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-slate-500 hover:bg-slate-800/50'
+                      ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20' 
+                      : 'bg-white dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/50 text-slate-500 dark:text-slate-400 hover:border-blue-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                  }`}
+                >
+                  <span className={`text-2xl transition-transform duration-300 ${selectedFormat === f.value ? 'scale-110' : 'group-hover:scale-110'}`}>
+                    {f.icon}
+                  </span>
+                  <span className="text-xs font-semibold">{f.label}</span>
+                </button>
+              ))}
+              
+              {/* Custom Ratio Button ALWAYS at the end of social */}
+              {formats.filter(f => f.value === AdFormat.CUSTOM).map((f) => (
+                <button
+                  key={f.value}
+                  onClick={() => setSelectedFormat(f.value)}
+                  className={`p-4 rounded-2xl border transition-all flex flex-col items-center gap-2 text-center group ${
+                    selectedFormat === f.value 
+                      ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20' 
+                      : 'bg-white dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/50 text-slate-500 dark:text-slate-400 hover:border-blue-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
                   <span className={`text-2xl transition-transform duration-300 ${selectedFormat === f.value ? 'scale-110' : 'group-hover:scale-110'}`}>
@@ -103,16 +110,16 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
           </div>
 
           <div>
-            <span className="text-xs uppercase tracking-widest text-slate-500 font-bold mb-3 block">{t.socialCat}</span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {formats.filter(f => f.category === 'social').map((f) => (
+            <span className="text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold mb-3 block">{t.brandingCat}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {formats.filter(f => f.category === 'startup').map((f) => (
                 <button
                   key={f.value}
                   onClick={() => setSelectedFormat(f.value)}
                   className={`p-4 rounded-2xl border transition-all flex flex-col items-center gap-2 text-center group ${
                     selectedFormat === f.value 
-                      ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10' 
-                      : 'bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-slate-500 hover:bg-slate-800/50'
+                      ? 'bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20' 
+                      : 'bg-white dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/50 text-slate-500 dark:text-slate-400 hover:border-blue-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
                   <span className={`text-2xl transition-transform duration-300 ${selectedFormat === f.value ? 'scale-110' : 'group-hover:scale-110'}`}>
@@ -128,34 +135,34 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
             <div className="p-6 bg-blue-500/5 border border-blue-500/20 rounded-2xl animate-in zoom-in-95 duration-300">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase">{t.width}</label>
+                  <label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">{t.width}</label>
                   <input 
                     type="number" 
                     value={customWidth}
                     onChange={(e) => setCustomWidth(e.target.value)}
-                    className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-sm"
+                    className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-900 dark:text-white text-sm"
                     placeholder="1920"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-500 uppercase">{t.height}</label>
+                  <label className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">{t.height}</label>
                   <input 
                     type="number" 
                     value={customHeight}
                     onChange={(e) => setCustomHeight(e.target.value)}
-                    className="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-white text-sm"
+                    className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 text-slate-900 dark:text-white text-sm"
                     placeholder="1080"
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-slate-500 mt-3 italic">
-                {lang === 'bn' ? '* নিকটতম সমর্থিত রেশিওতে ম্যাপিং করা হবে।' : '* Will be mapped to the closest supported ratio.'}
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-3 italic">
+                {t.mappingNote}
               </p>
             </div>
           )}
 
           <div>
-            <span className="text-xs uppercase tracking-widest text-slate-500 font-bold mb-3 block">{t.mockupCat}</span>
+            <span className="text-xs uppercase tracking-widest text-slate-400 dark:text-slate-500 font-bold mb-3 block">{t.mockupCat}</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {formats.filter(f => f.category === 'mockup').map((f) => (
                 <button
@@ -163,8 +170,8 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
                   onClick={() => setSelectedFormat(f.value)}
                   className={`p-4 rounded-2xl border transition-all flex items-center gap-4 group ${
                     selectedFormat === f.value 
-                      ? 'bg-purple-600/20 border-purple-500 text-white shadow-lg shadow-purple-500/10' 
-                      : 'bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-slate-500 hover:bg-slate-800/50'
+                      ? 'bg-purple-600 border-purple-500 text-white shadow-lg shadow-purple-500/20' 
+                      : 'bg-white dark:bg-slate-800/30 border-slate-200 dark:border-slate-700/50 text-slate-500 dark:text-slate-400 hover:border-purple-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                   }`}
                 >
                   <span className={`text-3xl transition-transform duration-300 ${selectedFormat === f.value ? 'scale-110' : 'group-hover:scale-110'}`}>
@@ -172,7 +179,7 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
                   </span>
                   <div className="text-left">
                     <span className="text-sm font-bold block">{f.label}</span>
-                    <span className="text-[10px] opacity-60">{lang === 'bn' ? 'উচ্চমানের প্রেজেন্টেশন' : 'High-fidelity presentation'}</span>
+                    <span className="text-[10px] opacity-60">{t.highFidelity}</span>
                   </div>
                 </button>
               ))}
@@ -182,14 +189,14 @@ export const AdGenerator: React.FC<AdGeneratorProps> = ({ profile, onAssetGenera
       </div>
 
       <div className="space-y-4">
-        <label className="block text-sm font-medium text-slate-400">
+        <label className="block text-sm font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
           {t.customLabel}
         </label>
         <textarea
           value={extraNotes}
           onChange={(e) => setExtraNotes(e.target.value)}
           placeholder={t.customPlaceholder}
-          className="w-full h-32 px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-200 placeholder-slate-600 resize-none"
+          className="w-full h-32 px-4 py-3 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 resize-none shadow-sm dark:shadow-none"
         />
       </div>
 

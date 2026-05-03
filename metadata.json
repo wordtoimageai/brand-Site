@@ -3,5 +3,6 @@
   "description": "Transform any website or screenshot into stunning social media promotional graphics using AI analysis and generation.",
   "requestFramePermissions": [
     "camera"
-  ]
+  ],
+  "majorCapabilities": []
 }

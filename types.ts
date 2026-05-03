@@ -33,4 +33,4 @@ export interface GeneratedAsset {
   type: 'ad' | 'mockup' | 'screenshot' | 'mobile_mockup' | 'social' | 'branding';
 }
 
-export type Language = 'en' | 'bn';
+export type Language = 'en' | 'bn' | 'es' | 'fr' | 'de';
